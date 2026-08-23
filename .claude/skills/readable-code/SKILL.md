@@ -1,8 +1,3 @@
----
-name: readable-code
-description: リーダブルコード基準に基づいたコードリファクタリングとコードレビューのスキル。命名、コメント、制御フロー、関数設計など、可読性向上のためのガイドラインを提供する。
----
-
 # リファクタリングルール — リーダブルコード基準
 
 > 出典: *The Art of Readable Code* (Boswell & Foucher, 2011, O'Reilly)  
@@ -56,6 +51,9 @@ for (let userIndex = 0; userIndex < users.length; userIndex++) { ... }
 | 変換済みフラグ | `rawInput` vs `encodedInput` |
 | null 許容 | `userOrNull`, `maybeUser` |
 | 処理状態 | `unescapedComment`, `escapedComment` |
+| boolean | `isActive`, `hasPermission`, `canEdit` |
+| 境界値 | `maxRetries`, `minLength`（上限・下限） |
+| 範囲 | `firstIndex`, `lastIndex`（含む・含まない） |
 
 ### 1-5. スコープに応じた名前の長さ（第3章）
 
@@ -95,6 +93,17 @@ escape(input);
 // TODO: 認証実装後にこの一時的なバイパスを削除する
 // FIXME: データが空のとき null を返すことがある
 // HACK: ライブラリのバグ回避 (v3.2.0 で修正予定)
+```
+
+### 2-2-1. 複雑なロジックにはサマリーコメントを書く（第5章）
+
+長い関数や複雑な条件分岐の冒頭に、処理の要点を1〜2行でまとめる。
+
+```typescript
+// ✅ 何をする関数かひと目で分かるサマリー
+// ユーザーの権限と所属グループを照合し、アクセス可否を返す。
+// 管理者ロールは全リソースを許可する（グループ判定をスキップ）。
+function canAccess(user: User, resource: Resource): boolean { ... }
 ```
 
 ### 2-3. コメントの精度（第6章）
@@ -147,6 +156,31 @@ function process(user) {
   // 実際の処理
 }
 ```
+
+### 3-2-1. AND 条件の並び順：最もユニーク・本質的な条件を先頭に（オリジナル）
+
+複数の `&&` 条件を組み合わせる場合、「最もユニークまたは本質的な条件」を先頭に置く。
+
+- **最もユニークな条件**: 他の条件と比べて特定の文脈でのみ出現する条件（新規追加フラグ等）
+- **最も本質的な条件**: 処理の主たる目的を直接表す条件
+
+先頭の条件が読者の目を最も引くため、コードの意図が先頭から伝わる。また `&&` の短絡評価により、先頭条件が `false` なら後続の評価がスキップされる。
+
+```typescript
+// ❌ 汎用条件が先頭で、処理の核心となるフラグが末尾に埋もれる
+const isPreDeleteTarget =
+    pageCode === FAMILY_INFO
+    && !!datas.familyRelationship
+    && !allowSameFamilyRelationshipFlag;  // ← 核心が最後
+
+// ✅ 最もユニークな条件（制御フラグ）を先頭に
+const isPreDeleteTarget =
+    !allowSameFamilyRelationshipFlag      // ← 先頭で意図が伝わる
+    && pageCode === FAMILY_INFO
+    && !!datas.familyRelationship;
+```
+
+---
 
 ### 3-3. 三項演算子の節度ある使用（第7章）
 
@@ -249,6 +283,30 @@ return calculate();
 「タスクを小さくする」ことが本質。  
 関数が複数のことをしているなら、それぞれをサブ関数に分割する。
 
+### 5-1-1. 条件判断のレイヤーを分ける（オリジナル）
+
+関数が「実行すべきかの判断」と「実行」を同時に持つ場合、責務が混在する。
+
+**条件の性質で分ける：**
+- 呼び出し側が知っているドメイン条件 → 呼び出し側で判断し、条件を満たす場合のみ呼ぶ
+- 関数自身のリソース条件（設定値の存在など）→ 関数内で判断する
+
+```typescript
+// ❌ ドメイン条件（isNonResident）を引数で受け取り、関数内で判断
+private inputDefaultPostCodeIfApplicable(index: number, isNonResident: boolean): void {
+    if (isNonResident && this.DEFAULT_POST_CODE) { ... }
+}
+
+// ✅ ドメイン条件は呼び出し側、リソース条件は関数内
+if (isNonResident) {
+    this.inputDefaultPostCode(index);
+}
+
+private inputDefaultPostCode(index: number): void {
+    if (this.DEFAULT_POST_CODE) { ... }  // リソース条件は関数内で完結
+}
+```
+
 ### 5-2. 関数の長さ（実践的目安）
 
 | 行数 | 評価 |
@@ -338,6 +396,8 @@ function searchUser(url) {
 - [ ] 変数・関数名を見ただけで用途が分かるか
 - [ ] 単位・状態・null 許容性が名前に含まれているか（必要な場合）
 - [ ] `tmp`, `data`, `Manager` など意味のない汎称を使っていないか
+- [ ] boolean変数に `is` / `has` / `can` などのプレフィックスが付いているか
+- [ ] 上限・下限には `max` / `min`、範囲の端には `first` / `last` を使っているか
 
 ### コメント
 - [ ] コードを読めば分かることだけをコメントしていないか
@@ -348,6 +408,7 @@ function searchUser(url) {
 - [ ] ネストが3段以上になっていないか
 - [ ] 早期リターンで平坦化できるガード節があるか
 - [ ] 条件式の左辺は「変化する値」になっているか
+- [ ] AND 条件が複数ある場合、最もユニーク・本質的な条件が先頭になっているか
 
 ### 変数・式
 - [ ] 複雑な式は説明変数または要約変数に分解されているか

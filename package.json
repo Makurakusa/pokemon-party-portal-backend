@@ -1,40 +1,45 @@
 {
-  "name": "pokemon-party-portal-backend",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "tsx watch api/src/index.ts",
-    "build": "tsc",
-    "lint": "eslint api/src database",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest",
-    "db:generate": "drizzle-kit generate --config database/drizzle.config.ts",
-    "db:migrate": "drizzle-kit migrate --config database/drizzle.config.ts"
-  },
-  "dependencies": {
-    "hono": "^4.7.11",
-    "@hono/zod-openapi": "^0.19.6",
-    "@hono/swagger-ui": "^0.5.1",
-    "zod": "^3.24.4",
-    "drizzle-orm": "^0.43.1",
-    "postgres": "^3.4.7",
-    "dotenv": "^16.5.0",
-    "@sentry/node": "^9.27.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": ["esbuild"]
-  },
-  "devDependencies": {
-    "typescript": "^5.8.3",
-    "tsx": "^4.19.4",
-    "@types/node": "^22.15.29",
-    "vitest": "^3.2.4",
-    "@vitest/coverage-v8": "^3.2.4",
-    "drizzle-kit": "^0.31.1",
-    "eslint": "^9.28.0",
-    "@typescript-eslint/eslint-plugin": "^8.34.0",
-    "@typescript-eslint/parser": "^8.34.0",
-    "eslint-plugin-boundaries": "^5.0.1"
-  }
+    "name": "pokemon-party-portal-backend",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "tsx watch api/src/index.ts",
+        "build": "tsc",
+        "lint": "eslint api/src database",
+        "typecheck": "tsc --noEmit",
+        "format": "prettier --write \"api/**/*.ts\" \"database/**/*.ts\" \"*.{js,ts,json}\"",
+        "format:check": "prettier --check \"api/**/*.ts\" \"database/**/*.ts\" \"*.{js,ts,json}\"",
+        "test": "vitest",
+        "db:generate": "drizzle-kit generate --config database/drizzle.config.ts",
+        "db:migrate": "drizzle-kit migrate --config database/drizzle.config.ts"
+    },
+    "dependencies": {
+        "@hono/swagger-ui": "^0.5.1",
+        "@hono/zod-openapi": "^0.19.6",
+        "@sentry/node": "^9.27.0",
+        "dotenv": "^16.5.0",
+        "drizzle-orm": "^0.43.1",
+        "hono": "^4.7.11",
+        "postgres": "^3.4.7",
+        "zod": "^3.24.4"
+    },
+    "pnpm": {
+        "onlyBuiltDependencies": [
+            "esbuild"
+        ]
+    },
+    "devDependencies": {
+        "@types/node": "^22.15.29",
+        "@typescript-eslint/eslint-plugin": "^8.34.0",
+        "@typescript-eslint/parser": "^8.34.0",
+        "@vitest/coverage-v8": "^3.2.4",
+        "drizzle-kit": "^0.31.1",
+        "eslint": "^9.28.0",
+        "eslint-plugin-boundaries": "^5.0.1",
+        "prettier": "^3.9.3",
+        "tsx": "^4.19.4",
+        "typescript": "^5.8.3",
+        "vitest": "^3.2.4"
+    }
 }
